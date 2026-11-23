@@ -1,0 +1,15 @@
+_target_: models.losses.Losses
+
+# loss = (1 - lambda) * invariance + lambda * SIGReg, lambda = 0.05
+weight:
+  inv: 0.95
+  sigreg: 0.05
+
+losses:
+  inv:
+    _target_: models.losses.LeJEPAInvariance
+  sigreg:
+    _target_: models.losses.LeJEPASIGReg
+    num_slices: 256
+    knots: 17
+    t_max: 3.0

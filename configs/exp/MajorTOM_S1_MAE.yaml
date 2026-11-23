@@ -1,0 +1,55 @@
+# @package _global_
+#
+# MAE pretraining on Major-TOM Core-S1RTC. Compared with MajorTOM_MAE: 3 input
+# channels (vv, vh, their ratio in dB), no spectral dropout, a 2-channel
+# reconstruction target, block masking, cosine LR with warmup (SSL_MAE_S1) and
+# the S1 in-training probes.
+#
+# On a curated subset (Tables 4 and S4):
+#   python src/train.py exp=MajorTOM_S1_MAE dataset.keep_rows_path=keeplists/majortom_s1/<list>.parquet
+# 200 epochs of 2,000 steps at a global batch of 256; evaluate the last checkpoint (epoch 199).
+
+defaults:
+  - override /dataset: MajorTOM-S1
+  - override /model: SSL_MAE_S1
+
+model:
+  name: "MAE-S1"
+  loss:
+    losses:
+      mae:
+        norm_pix: true
+        # vv_dB - vh_dB is a linear function of vv and vh: reconstruct those two only
+        target_channels: 2
+  network:
+    instance:
+      # the ratio channel is a function of the other two, so dropping one leaks through it
+      spectral_drop_proba: 0.0
+      # visible patches in one window: SAR is autocorrelated enough that scattered
+      # visible patches make the task too easy
+      mask_mode: block
+      predictor:
+        final_norm: true      # LayerNorm on the predictor output, as in MAE / I-JEPA
+
+  instance:
+    eval_LP_sensor: s1
+    eval_LP_every: 10
+
+trainer:
+  trainer:
+    precision: bf16
+    reload_dataloaders_every_n_epochs: 0
+
+dataset:
+  global_batch_size: 256
+  keep_match: row             # the S1 keep-lists name Core-S1RTC products (grid_cell, timestamp)
+
+num_workers: 12
+
+callbacks:
+  early_stopping: null        # nothing worth stopping on in SSL
+  model_checkpoint:
+    monitor: null             # keep the latest checkpoint
+    mode: "min"
+
+max_epochs: 200

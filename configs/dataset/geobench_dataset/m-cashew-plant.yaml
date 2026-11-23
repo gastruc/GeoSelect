@@ -1,0 +1,12 @@
+name: m-cashew-plant
+num_classes: 7
+height: 256
+width: 256
+out_patch_size: 16         # label pixels per token side = encoder patch size
+data_dir: ${paths.data_dir}/GeoBench/segmentation_v1.0/m-cashew-plant
+norm_path: ${paths.root_dir}/src/data/norms/geobench/m-cashew-plant
+type: segmentation
+is_multilabel: False
+modalities:
+  s2: ['B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B8A', 'B11', 'B12']
+  label: ['label']

@@ -1,0 +1,37 @@
+# @package _global_
+#
+# DINOv2 (DINO + iBOT + KoLeo) pretraining on Major-TOM Core-S2L2A (Tables 3, S2, S3).
+# 100 epochs of 2,000 steps at a global batch of 128; evaluate the last checkpoint (epoch 99).
+
+defaults:
+  - override /dataset: MajorTOM-S2L2A
+  - override /model: SSL_DINOv2
+
+model:
+  name: "DINOv2"
+  optimizer:
+    lr: 2e-4
+  network:
+    instance:
+      global_pool: registers  # register 0 is the CLS token the DINO head reads
+  instance:
+    eval_LP_every: 10
+
+trainer:
+  trainer:
+    precision: bf16
+    reload_dataloaders_every_n_epochs: 0
+    enable_progress_bar: False
+
+dataset:
+  global_batch_size: 128      # multi-crop: far more tokens per sample than MAE
+
+num_workers: 12
+
+max_epochs: 100               # sets the LR, EMA-momentum and temperature schedules
+
+callbacks:
+  early_stopping: null        # the DINO loss is not a measure of feature quality
+  model_checkpoint:
+    monitor: null             # keep the latest checkpoint
+    mode: "min"

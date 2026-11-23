@@ -1,0 +1,54 @@
+defaults:
+  - train_transform: Identity
+  - test_transform: Identity
+  - geobench_dataset: m-pv4ger
+  - _self_
+
+name: ${dataset.geobench_dataset.name}
+global_batch_size: 4
+num_classes: ${dataset.geobench_dataset.num_classes}
+height: ${dataset.geobench_dataset.height}
+width: ${dataset.geobench_dataset.height}
+out_patch_size: ${oc.select:dataset.geobench_dataset.out_patch_size,null}   # segmentation only
+norm_path: ${dataset.geobench_dataset.norm_path}
+task: ${dataset.geobench_dataset.type}   # classification | segmentation
+is_multilabel: ${dataset.geobench_dataset.is_multilabel}
+fraction: ${oc.select:dataset.geobench_dataset.fraction,1.0}   # share of batches the in-training probe uses
+# encoder_s2_bands: band layout of the evaluated encoder (null = the 12 Major-TOM bands). LP_eval
+# sets it from the run's dataset.s2_bands (S2-NAIP runs), the in-training probe from eval_s2_bands.
+
+train_dataset:
+  _partial_: true
+  _target_: data.GeoBench.GeoBench
+  path: ${dataset.geobench_dataset.data_dir}
+  split: train
+  transform: ${dataset.train_transform}
+  modalities: ${dataset.geobench_dataset.modalities}
+  s2_alias: ${oc.select:dataset.geobench_dataset.s2_alias,null}
+  s2_bands: ${oc.select:dataset.encoder_s2_bands,null}
+  img_size: ${dataset.geobench_dataset.height}
+  norm_path: ${dataset.norm_path}
+
+val_dataset:
+  _partial_: true
+  _target_: data.GeoBench.GeoBench
+  path: ${dataset.geobench_dataset.data_dir}
+  split: val
+  transform: ${dataset.train_transform}
+  modalities: ${dataset.geobench_dataset.modalities}
+  s2_alias: ${oc.select:dataset.geobench_dataset.s2_alias,null}
+  s2_bands: ${oc.select:dataset.encoder_s2_bands,null}
+  norm_path: ${dataset.norm_path}
+  img_size: ${dataset.geobench_dataset.height}
+
+test_dataset:
+  _partial_: true
+  _target_: data.GeoBench.GeoBench
+  path: ${dataset.geobench_dataset.data_dir}
+  split: test
+  transform: ${dataset.train_transform}
+  modalities: ${dataset.geobench_dataset.modalities}
+  s2_alias: ${oc.select:dataset.geobench_dataset.s2_alias,null}
+  s2_bands: ${oc.select:dataset.encoder_s2_bands,null}
+  norm_path: ${dataset.norm_path}
+  img_size: ${dataset.geobench_dataset.height}

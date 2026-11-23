@@ -1,0 +1,29 @@
+_target_: models.losses.Losses
+
+weight:
+  dino: 1.0
+  ibot: 1.0
+  koleo: 0.1
+
+losses:
+  dino:
+    _target_: models.losses.DINOLoss
+    out_dim: ${model.network.instance.out_dim}
+    student_temp: 0.1
+    # warmed up to teacher_temp over warmup_teacher_temp_epochs
+    warmup_teacher_temp: 0.04
+    teacher_temp: 0.07
+    center_momentum: 0.9
+    # weight of the local-crop term inside dino_loss
+    local_weight: 1.0
+
+  ibot:
+    _target_: models.losses.IBOTPatchLoss
+    out_dim: ${model.network.instance.out_dim}
+    student_temp: 0.1
+    warmup_teacher_temp: 0.04
+    teacher_temp: 0.07
+    center_momentum: 0.9
+
+  koleo:
+    _target_: models.losses.KoLeoLoss

@@ -1,0 +1,30 @@
+defaults:
+  - network: LeJEPA
+  - _self_
+  - loss: LeJEPA
+
+name: LeJEPA
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 0.0005
+  weight_decay: 0.05
+  eps: 1e-5
+
+# per-step cosine with linear warmup
+scheduler:
+  _target_: models.schedulers.CosineWithWarmup
+  _partial_: true
+  min_lr_ratio: 0.01
+
+instance:
+  _target_: src.models.module_LeJEPA.ModuleMultiLeJEPA
+  optimizer: ${model.optimizer}
+  scheduler: ${model.scheduler}
+  network: ${model.network}
+  loss: ${model.loss}
+  num_epochs: ${max_epochs}
+  eval_LP_every: 5
+  path_to_data: ${paths.data_dir}
+  warmup_epochs: 10

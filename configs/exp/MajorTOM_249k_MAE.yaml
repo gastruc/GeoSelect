@@ -1,0 +1,16 @@
+# @package _global_
+#
+# MAE pretraining on Major-TOM Core-S2L2A-249k, the official subset
+# (https://huggingface.co/datasets/Major-TOM/Core-S2L2A-249k). Identical to MajorTOM_MAE except for
+# the data: its own shards and split, the Core-S2L2A band statistics.
+
+defaults:
+  - MajorTOM_MAE
+
+data_dir: ${paths.data_dir}/MajorTOM-S2-249k/   # Core-S2L2A-249k images/part_*.parquet
+
+model:
+  name: "MAE-249k"
+
+dataset:
+  split_file: ${paths.root_dir}/src/data/splits/majortom_s2_249k.json

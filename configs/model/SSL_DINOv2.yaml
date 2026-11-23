@@ -1,0 +1,35 @@
+defaults:
+  - network: DINOv2
+  - _self_
+  - loss: DINOv2
+
+name: DINOv2
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 0.001
+  weight_decay: 0.05
+  eps: 1e-5
+
+# The DINOv2 schedule: per-step cosine with linear warmup. The DINO / iBOT loss
+# is not a progress measure, so a plateau scheduler does not fit.
+scheduler:
+  _target_: models.schedulers.CosineWithWarmup
+  _partial_: true
+  min_lr_ratio: 0.01
+
+instance:
+  _target_: src.models.module_DINOv2.ModuleMultiDINOv2
+  optimizer: ${model.optimizer}
+  scheduler: ${model.scheduler}
+  network: ${model.network}
+  loss: ${model.loss}
+  num_epochs: ${max_epochs}
+  eval_LP_every: 5
+  path_to_data: ${paths.data_dir}
+  momentum_teacher: 0.992          # EMA momentum, cosine-ramped to final_momentum_teacher
+  final_momentum_teacher: 1.0
+  warmup_teacher_temp_epochs: 10
+  freeze_last_layer_epochs: 1
+  warmup_epochs: 10

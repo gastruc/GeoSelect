@@ -1,0 +1,19 @@
+{
+ "dataset": "Major-TOM Core-S2L2A-249k (images/part_*.parquet)",
+ "n_shards": 498,
+ "rows": {
+  "train": 245719,
+  "val": 2000,
+  "test": 1000
+ },
+ "val": [
+  "part_00056.parquet",
+  "part_00118.parquet",
+  "part_00144.parquet",
+  "part_00272.parquet"
+ ],
+ "test": [
+  "part_00360.parquet",
+  "part_00442.parquet"
+ ]
+}

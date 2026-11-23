@@ -1,0 +1,90 @@
+defaults:
+  - train_transform: Identity
+  - test_transform: Identity
+  - _self_
+
+# BigEarthNet-S1 (reBEN v2), 19-class multi-label classification of 120x120 px patches.
+name: BigEarthNetS1
+global_batch_size: 256
+num_classes: 19
+height: 120
+width: 120
+task: classification
+is_multilabel: true
+
+# folder holding BigEarthNet-S1/ and metadata.parquet
+release_dir: ${paths.data_dir}/V2/
+norm_path: ${paths.root_dir}/src/data/norms/reben_s1
+# cap on samples per split (evenly spaced); null = all
+max_samples: null
+modalities:
+  - "s1"
+
+# S1 radiometry on disk and emitted; the latter must match MajorTOM-S1.yaml output_units
+s1_source_units: db
+s1_output_units: db
+
+norm_filename_fmt: "NORM_{mod}.json"
+
+patch_dir: BigEarthNet-S1
+metadata_path: null
+split_column: split
+label_column: labels
+patch_id_column: null      # null: s1_name if present, else patch_id
+
+train_dataset:
+  _partial_: true
+  _target_: data.BigEarthNetS1.BigEarthNetS1
+  path: ${dataset.release_dir}
+  split: train
+  transform: ${dataset.train_transform}
+  max_samples: ${dataset.max_samples}
+  modalities: ${dataset.modalities}
+  norm_path: ${dataset.norm_path}
+  num_classes: ${dataset.num_classes}
+  patch_dir: ${dataset.patch_dir}
+  metadata_path: ${dataset.metadata_path}
+  split_column: ${dataset.split_column}
+  label_column: ${dataset.label_column}
+  patch_id_column: ${dataset.patch_id_column}
+  s1_source_units: ${dataset.s1_source_units}
+  s1_output_units: ${dataset.s1_output_units}
+  norm_filename_fmt: ${dataset.norm_filename_fmt}
+
+val_dataset:
+  _partial_: true
+  _target_: data.BigEarthNetS1.BigEarthNetS1
+  path: ${dataset.release_dir}
+  split: val
+  transform: ${dataset.test_transform}
+  max_samples: ${dataset.max_samples}
+  modalities: ${dataset.modalities}
+  norm_path: ${dataset.norm_path}
+  num_classes: ${dataset.num_classes}
+  patch_dir: ${dataset.patch_dir}
+  metadata_path: ${dataset.metadata_path}
+  split_column: ${dataset.split_column}
+  label_column: ${dataset.label_column}
+  patch_id_column: ${dataset.patch_id_column}
+  s1_source_units: ${dataset.s1_source_units}
+  s1_output_units: ${dataset.s1_output_units}
+  norm_filename_fmt: ${dataset.norm_filename_fmt}
+
+test_dataset:
+  _partial_: true
+  _target_: data.BigEarthNetS1.BigEarthNetS1
+  path: ${dataset.release_dir}
+  split: test
+  transform: ${dataset.test_transform}
+  max_samples: ${dataset.max_samples}
+  modalities: ${dataset.modalities}
+  norm_path: ${dataset.norm_path}
+  num_classes: ${dataset.num_classes}
+  patch_dir: ${dataset.patch_dir}
+  metadata_path: ${dataset.metadata_path}
+  split_column: ${dataset.split_column}
+  label_column: ${dataset.label_column}
+  patch_id_column: ${dataset.patch_id_column}
+  s1_source_units: ${dataset.s1_source_units}
+  s1_output_units: ${dataset.s1_output_units}
+  norm_filename_fmt: ${dataset.norm_filename_fmt}

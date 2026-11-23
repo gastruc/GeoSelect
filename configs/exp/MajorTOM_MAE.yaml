@@ -1,0 +1,35 @@
+# @package _global_
+#
+# MAE pretraining on Major-TOM Core-S2L2A (Tables 1 and 5, Fig. 5). On a curated subset:
+#   python src/train.py exp=MajorTOM_MAE dataset.keep_rows_path=keeplists/majortom_s2/<list>.parquet
+# 90 epochs of 2,000 steps at a global batch of 256, whatever the subset size; evaluate the last
+# checkpoint (epoch 89).
+
+defaults:
+  - override /dataset: MajorTOM-S2L2A
+  - override /model: SSL_MAE
+
+model:
+  name: "MAE"
+  optimizer:
+    lr: 2e-4
+  instance:
+    eval_LP_every: 10
+
+trainer:
+  trainer:
+    precision: bf16
+    reload_dataloaders_every_n_epochs: 0
+
+dataset:
+  global_batch_size: 256
+
+num_workers: 12
+
+callbacks:
+  early_stopping: null        # every run takes the same 90 epochs
+  model_checkpoint:
+    monitor: null             # keep the latest checkpoint
+    mode: "min"
+
+max_epochs: 90

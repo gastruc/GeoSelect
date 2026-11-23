@@ -1,0 +1,29 @@
+defaults:
+  - encoder: ViT_Base
+
+instance:
+  _target_: models.networks.LeJEPA.LeJEPANetwork
+  encoder: ${model.network.encoder}
+
+  augment:
+    _target_: models.networks.DINOv2.MultiCropAugment
+    global_size: 224
+    local_size: 96
+    n_global: 2
+    n_local: 8
+    global_scale: [0.32, 1.0]
+    local_scale: [0.05, 0.32]
+    ratio: [0.75, 1.3333333]
+    blur_proba_global: 0.5
+    blur_proba_local: 0.5
+    blur_sigma: [0.1, 2.0]
+    blur_radius: 4
+    # per-band drop probability, every view
+    spectral_drop_proba: 0.25
+
+  head_dim: 512                   # linear head in front of the projector, 0 = none
+  proj_hidden_dim: 2048
+  proj_dim: 128
+  proj_layers: 3
+  # image descriptor: registers (register 0 as a CLS token), patch_mean or concat
+  global_pool: registers

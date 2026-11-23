@@ -1,0 +1,76 @@
+defaults:
+  - train_transform: Identity
+  - test_transform: Identity
+  - _self_
+
+# Major-TOM Core-S1RTC. Channels: vv, vh and their ratio (in_channels=3).
+# ${data_dir} holds the images/part_*.parquet shards.
+name: MajorTOM-S1
+global_batch_size: 1024
+img_size: 256
+in_channels: 3
+# Per-channel statistics (in dB) used by every run of the paper (NORM_s1.json).
+norm_path: ${paths.root_dir}/src/data/norms/majortom
+# val / test shards of the paper's 98 / 1 / 1 split; null splits by a hash of the shard names.
+split_file: ${paths.root_dir}/src/data/splits/majortom_s1.json
+
+# Shards store linear power; the S1 benchmarks are in dB, so crops are converted
+# on load. Must match s1_output_units of Sen1floods11.yaml / BigEarthNetS1.yaml.
+output_units: db
+
+# Optional curation keep-list; null trains on the whole collection.
+keep_rows_path: null
+# "row" joins on (grid_cell, timestamp): a keep-list built on S1 embeddings.
+# "cell" joins on grid_cell alone: a keep-list built on S2 embeddings.
+keep_match: cell
+
+# Products used to compute NORM_s1.json when it is missing (prefer src/compute_norm.py).
+norm_max_samples: 20000
+
+crops_per_tile: 8
+resident_tiles: 8
+decode_threads: 2
+
+train_dataset:
+  _partial_: true
+  _target_: data.MajorTOM.MajorTOMS1IterableDataset
+  root: ${data_dir}
+  split: train
+  transform: ${dataset.train_transform}
+  norm_path: ${dataset.norm_path}
+  norm_max_samples: ${dataset.norm_max_samples}
+  split_file: ${dataset.split_file}
+  crop_size: ${dataset.img_size}
+  output_units: ${dataset.output_units}
+  keep_rows_path: ${dataset.keep_rows_path}
+  keep_match: ${dataset.keep_match}
+  crops_per_tile: ${dataset.crops_per_tile}
+  resident_tiles: ${dataset.resident_tiles}
+  decode_threads: ${dataset.decode_threads}
+
+# val / test ignore the keep-list, so every curated run is evaluated on the same data.
+val_dataset:
+  _partial_: true
+  _target_: data.MajorTOM.MajorTOMS1Dataset
+  root: ${data_dir}
+  split: val
+  transform: ${dataset.test_transform}
+  norm_path: ${dataset.norm_path}
+  norm_max_samples: ${dataset.norm_max_samples}
+  split_file: ${dataset.split_file}
+  crop_size: ${dataset.img_size}
+  output_units: ${dataset.output_units}
+  decode_threads: ${dataset.decode_threads}
+
+test_dataset:
+  _partial_: true
+  _target_: data.MajorTOM.MajorTOMS1Dataset
+  root: ${data_dir}
+  split: test
+  transform: ${dataset.test_transform}
+  norm_path: ${dataset.norm_path}
+  norm_max_samples: ${dataset.norm_max_samples}
+  split_file: ${dataset.split_file}
+  crop_size: ${dataset.img_size}
+  output_units: ${dataset.output_units}
+  decode_threads: ${dataset.decode_threads}

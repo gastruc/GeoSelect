@@ -1,0 +1,16 @@
+# Periodic, unconditional checkpoint snapshots kept alongside the best/last
+# checkpoint from model_checkpoint.yaml. save_top_k: -1 keeps every snapshot;
+# a dedicated dirpath avoids the top-k callback pruning these files.
+# https://lightning.ai/docs/pytorch/stable/api/lightning.pytorch.callbacks.ModelCheckpoint.html
+
+periodic_checkpoint:
+  _target_: lightning.pytorch.callbacks.ModelCheckpoint
+  dirpath: ${paths.output_dir}/checkpoints/periodic
+  filename: "epoch_{epoch:03d}"
+  monitor: null # no metric: save unconditionally on the epoch cadence below
+  every_n_epochs: 10 # save a checkpoint every 10 epochs
+  save_top_k: -1 # keep all periodic snapshots
+  save_last: False # last.ckpt is handled by model_checkpoint.yaml
+  save_weights_only: False
+  auto_insert_metric_name: False
+  save_on_train_epoch_end: True # fire at train-epoch end, independent of validation

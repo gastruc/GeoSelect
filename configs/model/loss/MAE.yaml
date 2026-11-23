@@ -1,0 +1,13 @@
+_target_: models.losses.Losses
+
+weight:
+  mae: 1.0
+
+losses:
+  mae:
+    _target_: models.losses.MAEMLPLoss
+    dim: ${model.network.encoder.embed_dim}
+    in_channels: ${dataset.in_channels}
+    patch_size: ${model.network.encoder.patch_size}
+    norm_pix: true            # per-patch target standardisation (MAE's norm_pix_loss)
+    target_channels: null     # reconstruct only the first N channels; null = all

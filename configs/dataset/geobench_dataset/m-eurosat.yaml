@@ -1,0 +1,10 @@
+name: m-eurosat
+num_classes: 10
+height: 64
+width: 64
+data_dir: ${paths.data_dir}/GeoBench/classification_v1.0/m-eurosat
+norm_path: ${paths.root_dir}/src/data/norms/geobench/m-eurosat
+type: classification
+is_multilabel: False
+modalities:
+  s2: ['B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B8A', 'B11', 'B12']

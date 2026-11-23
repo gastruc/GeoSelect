@@ -1,0 +1,44 @@
+# @package _global_
+
+defaults:
+  - _self_
+  - dataset: GeoBench.yaml
+  - paths: default.yaml
+
+datamodule:
+  _target_: data.datamodule.DataModule
+  train_dataset: ${dataset.train_dataset}
+  val_dataset: ${dataset.val_dataset}
+  test_dataset: ${dataset.test_dataset}
+  global_batch_size: ${dataset.global_batch_size}
+  num_workers: 8
+  num_nodes: 1
+  num_devices: 1
+
+device: cuda                          # or cpu
+ckpt_path: ""                         # a train.py checkpoint
+results_dir: ${paths.root_dir}/results  # results land in <results_dir>/<run>/<output_dir>/
+output_dir: LP_eval
+
+param:
+  seed_list: [32]
+  # Per-channel feature normalisation fit on train: null, "center" or "standard" (z-score).
+  # The probe head has a LayerNorm only when this is null.
+  standardization: standard
+  # One head per (lr, weight_decay), trained in parallel; the best on val is reported.
+  classification:
+    lr_list: [1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 5e-2, 1e-1]
+    weight_decay_list: [0, 1e-4, 1e-3, 1e-2, 1e-1]
+    batch_size: 8
+    max_epochs: 150
+    # mean / max of the patch tokens, registers (register 0) or concat (register 0 + patch mean).
+    # null: [mean, registers, concat] for DINOv2 / LeJEPA runs, [mean, max] otherwise.
+    pooling_list: null
+    # k-NN on the standardized features of each pooling ([] = off)
+    knn_k_list: [1, 3, 5, 10, 20]
+  # The patch tokens predict the classes of their pixel block, at the encoder's patch size.
+  segmentation:
+    lr_list: [1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 5e-2, 1e-1]
+    weight_decay_list: [0, 1e-2, 1e-1]
+    batch_size: 1024
+    max_epochs: 50

@@ -1,0 +1,31 @@
+defaults:
+  - network: SSL
+  - _self_
+  - loss: MAE
+
+name: MAE
+
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 0.001
+  weight_decay: 0.05
+  eps: 1e-5
+
+scheduler:
+  _target_: torch.optim.lr_scheduler.ReduceLROnPlateau
+  _partial_: true
+  mode: min
+  factor: 0.1
+  patience: 10
+
+instance:
+  _target_: src.models.module_MAE.ModuleMultiMAE
+  optimizer: ${model.optimizer}
+  scheduler: ${model.scheduler}
+  network: ${model.network}
+  loss: ${model.loss}
+  num_epochs: ${max_epochs}
+  eval_LP_every: 5
+  path_to_data: ${paths.data_dir}
+  scheduler_monitor: "val/loss"   # watched by ReduceLROnPlateau

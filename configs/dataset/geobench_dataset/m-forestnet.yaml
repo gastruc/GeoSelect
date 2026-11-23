@@ -1,0 +1,20 @@
+name: m-forestnet
+num_classes: 43
+height: 332
+width: 332
+data_dir: ${paths.data_dir}/GeoBench/classification_v1.0/m-forestnet
+norm_path: ${paths.root_dir}/src/data/norms/geobench/m-forestnet
+type: classification
+is_multilabel: False
+# Landsat-8 sensor mapped into the S2 12-band layout for the S2-only encoder.
+# NIR -> B08, SWIR1 -> B11, SWIR2 -> B12 (by wavelength; Landsat band numbers are
+# NOT S2 band numbers, so map by name via s2_alias, not by token).
+modalities:
+  s2: ['B02', 'B03', 'B04', 'B08', 'B11', 'B12']
+s2_alias:
+  B02: '02 - Blue'
+  B03: '03 - Green'
+  B04: '04 - Red'
+  B08: '05 - NIR'
+  B11: '06 - SWIR1'
+  B12: '07 - SWIR2'

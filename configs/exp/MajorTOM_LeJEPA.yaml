@@ -1,0 +1,34 @@
+# @package _global_
+#
+# LeJEPA (invariance + SIGReg) pretraining on Major-TOM Core-S2L2A (Tables 3, S2, S3).
+# 100 epochs of 2,000 steps at a global batch of 128; evaluate the last checkpoint (epoch 99).
+
+defaults:
+  - override /dataset: MajorTOM-S2L2A
+  - override /model: SSL_LeJEPA
+
+model:
+  name: "LeJEPA"
+  optimizer:
+    lr: 5e-4                  # at a global batch of 128; scale by sqrt(batch / 128)
+  instance:
+    eval_LP_every: 10
+
+trainer:
+  trainer:
+    precision: bf16
+    reload_dataloaders_every_n_epochs: 0
+    enable_progress_bar: False
+
+dataset:
+  global_batch_size: 128      # SIGReg is estimated over the global batch
+
+num_workers: 12
+
+max_epochs: 100               # sets the LR schedule
+
+callbacks:
+  early_stopping: null
+  model_checkpoint:
+    monitor: null             # keep the latest checkpoint
+    mode: "min"

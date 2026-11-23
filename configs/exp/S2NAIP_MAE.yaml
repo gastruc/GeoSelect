@@ -1,0 +1,48 @@
+# @package _global_
+#
+# MAE pretraining on S2-NAIP (64 x 64 single-date images, 10 bands). The Major-TOM MAE recipe with
+# the input adapted: 8 px patches (64 tokens), global batch 4,096, lr 5e-4; 2,000 steps per epoch,
+# 90 epochs (737M images). On a curated subset, point dataset.index_dir to its index:
+#   python src/train.py exp=S2NAIP_MAE dataset.index_dir=<index dir>
+
+defaults:
+  - override /dataset: S2NAIP-L1C
+  - override /model: SSL_MAE
+
+model:
+  name: "MAE"
+  optimizer:
+    lr: 5e-4
+    fused: true               # same update as the default AdamW, in one kernel
+  network:
+    encoder:
+      patch_size: 8
+  instance:
+    eval_LP_every: 10
+    eval_s2_bands: ${dataset.s2_bands}    # the in-training GeoBench probe feeds the 10 bands
+
+trainer:
+  trainer:
+    precision: bf16
+    reload_dataloaders_every_n_epochs: 0
+    strategy:
+      _target_: lightning.pytorch.strategies.DDPStrategy
+      gradient_as_bucket_view: true
+
+dataset:
+  global_batch_size: 4096
+
+datamodule:
+  _target_: data.datamodule.DeviceDecodeDataModule
+  multiprocessing_context: forkserver
+  forkserver_preload: [__main__, torch, numpy, lightning, data.S2NAIPReady]
+
+num_workers: 10
+
+callbacks:
+  early_stopping: null        # every run takes the same 90 epochs
+  model_checkpoint:
+    monitor: null             # keep the latest checkpoint
+    mode: "min"
+
+max_epochs: 90

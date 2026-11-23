@@ -1,0 +1,16 @@
+name: m-pv4ger
+num_classes: 2
+height: 320
+width: 320
+data_dir: ${paths.data_dir}/GeoBench/classification_v1.0/m-pv4ger
+norm_path: ${paths.root_dir}/src/data/norms/geobench/m-pv4ger
+type: classification
+is_multilabel: False
+# Aerial RGB mapped into the S2 12-band layout (R->B04, G->B03, B->B02), rest
+# zero-filled, for the S2-only encoder.
+modalities:
+  s2: ['B02', 'B03', 'B04']
+s2_alias:
+  B02: 'Blue'
+  B03: 'Green'
+  B04: 'Red'

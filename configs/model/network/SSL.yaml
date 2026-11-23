@@ -1,0 +1,21 @@
+defaults:
+  - encoder: ViT_Base
+
+instance:
+  _target_: models.networks.SSL.MAENetwork
+  encoder: ${model.network.encoder}
+  predictor:
+    _target_: models.networks.encoder.Predictor.TransformerPredictor
+    num_patches: ${model.network.encoder.num_patches}
+    embed_dim: ${model.network.encoder.embed_dim}
+    depth: 6
+    num_heads: ${model.network.encoder.num_heads}
+    mlp_ratio: ${model.network.encoder.mlp_ratio}
+    attn_drop_rate: ${model.network.encoder.attn_drop_rate}
+    drop_path_rate: ${model.network.encoder.drop_path_rate}
+    qkv_bias: ${model.network.encoder.qkv_bias}
+    gating: ${model.network.encoder.gating}
+    final_norm: false          # LayerNorm on the predictor output (true for S1)
+  spatial_ratio: 0.8
+  spectral_drop_proba: 0.1
+  mask_mode: random           # or "block": visible patches in one window (S1)

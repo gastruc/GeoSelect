@@ -1,0 +1,54 @@
+defaults:
+  - train_transform: Identity
+  - test_transform: Identity
+  - _self_
+
+# S2-NAIP Sentinel-2 L1C, one sample = one tile x date: 64 x 64 at 10 m, 10 bands (src/data/S2NAIPReady.py).
+# ${data_dir} holds the prepared records (ready/); an index directory lists the images of a run.
+name: S2NAIP
+global_batch_size: 1024
+img_size: 64
+in_channels: 10
+# Encoder band layout. LP_eval reads it from the run config and feeds GeoBench in this order.
+s2_bands: [B02, B03, B04, B05, B06, B07, B08, B8A, B11, B12]
+# Index of the cleaned archive (cloud <= 5%, no missing pixel; 0.1% of the tiles held out for val,
+# all their dates). A curated run points index_dir to the index built from its keep-list.
+index_dir: ${data_dir}train_index/cloud0.05_nodata0
+norm_path: ${dataset.index_dir}
+chunk: 2048
+seed: 0
+# Workers ship raw uint16 records, decoded on the GPU (needs data.datamodule.DeviceDecodeDataModule).
+device_decode: true
+threads: 16
+
+train_dataset:
+  _partial_: true
+  _target_: data.S2NAIPReady.S2NAIPReadyIterable
+  root: ${data_dir}
+  index_dir: ${dataset.index_dir}
+  split: train
+  transform: ${dataset.train_transform}
+  chunk: ${dataset.chunk}
+  seed: ${dataset.seed}
+  device_decode: ${dataset.device_decode}
+  threads: ${dataset.threads}
+
+val_dataset:
+  _partial_: true
+  _target_: data.S2NAIPReady.S2NAIPReadyDataset
+  root: ${data_dir}
+  index_dir: ${dataset.index_dir}
+  split: val
+  transform: ${dataset.test_transform}
+  device_decode: ${dataset.device_decode}
+  threads: ${dataset.threads}
+
+test_dataset:
+  _partial_: true
+  _target_: data.S2NAIPReady.S2NAIPReadyDataset
+  root: ${data_dir}
+  index_dir: ${dataset.index_dir}
+  split: val
+  transform: ${dataset.test_transform}
+  device_decode: ${dataset.device_decode}
+  threads: ${dataset.threads}

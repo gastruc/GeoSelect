@@ -1,0 +1,67 @@
+defaults:
+  - train_transform: Identity
+  - test_transform: Identity
+  - _self_
+
+# Sen1Floods11 hand-labelled flood segmentation (the PANGAEA-bench copy).
+name: sen1floods11
+global_batch_size: 1
+num_classes: 2
+height: 512
+width: 512
+norm_path: ${paths.root_dir}/src/data/norms/sen1floods11
+task: segmentation
+is_multilabel: false
+out_patch_size: 16
+
+# S1 radiometry on disk (GEE S1_GRD: dB) and emitted; the latter must match the
+# encoder's pretraining (MajorTOM-S1.yaml output_units).
+s1_source_units: db
+s1_output_units: db
+
+norm_filename_fmt: "NORM_{mod}.json"
+
+modalities:
+  - "s1"
+
+train_dataset:
+  _partial_: true
+  _target_: data.Sen1floods11.Sen1Floods11
+  path: ${paths.data_dir}/PangeaBench/Sen1Floods11/
+  split: train
+  transform: ${dataset.train_transform}
+  modalities: ${dataset.modalities}
+  norm_path: ${dataset.norm_path}
+  ignore_index: -1
+  num_classes: ${dataset.num_classes}
+  s1_source_units: ${dataset.s1_source_units}
+  s1_output_units: ${dataset.s1_output_units}
+  norm_filename_fmt: ${dataset.norm_filename_fmt}
+
+val_dataset:
+  _partial_: true
+  _target_: data.Sen1floods11.Sen1Floods11
+  path: ${paths.data_dir}/PangeaBench/Sen1Floods11/
+  split: val
+  transform: ${dataset.test_transform}
+  modalities: ${dataset.modalities}
+  norm_path: ${dataset.norm_path}
+  ignore_index: -1
+  num_classes: ${dataset.num_classes}
+  s1_source_units: ${dataset.s1_source_units}
+  s1_output_units: ${dataset.s1_output_units}
+  norm_filename_fmt: ${dataset.norm_filename_fmt}
+
+test_dataset:
+  _partial_: true
+  _target_: data.Sen1floods11.Sen1Floods11
+  path: ${paths.data_dir}/PangeaBench/Sen1Floods11/
+  split: test
+  transform: ${dataset.test_transform}
+  modalities: ${dataset.modalities}
+  norm_path: ${dataset.norm_path}
+  ignore_index: -1
+  num_classes: ${dataset.num_classes}
+  s1_source_units: ${dataset.s1_source_units}
+  s1_output_units: ${dataset.s1_output_units}
+  norm_filename_fmt: ${dataset.norm_filename_fmt}

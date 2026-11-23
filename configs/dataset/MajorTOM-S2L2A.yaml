@@ -1,0 +1,61 @@
+defaults:
+  - train_transform: Identity
+  - test_transform: Identity
+  - _self_
+
+# Major-TOM Core-S2L2A, 12 bands. ${data_dir} holds the images/part_*.parquet shards.
+name: MajorTOM-S2
+global_batch_size: 1024
+img_size: 256
+in_channels: 12
+# Per-band statistics used by every run of the paper (NORM_s2l2a.json).
+norm_path: ${paths.root_dir}/src/data/norms/majortom
+# val / test shards of the paper's 98 / 1 / 1 split; null splits by a hash of the shard names.
+split_file: ${paths.root_dir}/src/data/splits/majortom_s2.json
+
+# Optional curation keep-list (python -m geoselect / baselines.*), joined on
+# (grid_cell, timestamp). null trains on the whole collection.
+keep_rows_path: null
+
+# Training streams: each product is decoded once and yields `crops_per_tile`
+# crops, interleaved across `resident_tiles` decoded products.
+crops_per_tile: 8
+resident_tiles: 8
+# Band-decode threads per product. Spend cores on dataloader workers first.
+decode_threads: 2
+
+train_dataset:
+  _partial_: true
+  _target_: data.MajorTOM.MajorTOMIterableDataset
+  root: ${data_dir}
+  split: train
+  transform: ${dataset.train_transform}
+  norm_path: ${dataset.norm_path}
+  split_file: ${dataset.split_file}
+  crop_size: ${dataset.img_size}
+  keep_rows_path: ${dataset.keep_rows_path}
+  crops_per_tile: ${dataset.crops_per_tile}
+  resident_tiles: ${dataset.resident_tiles}
+  decode_threads: ${dataset.decode_threads}
+
+val_dataset:
+  _partial_: true
+  _target_: data.MajorTOM.MajorTOMDataset
+  root: ${data_dir}
+  split: val
+  transform: ${dataset.test_transform}
+  norm_path: ${dataset.norm_path}
+  split_file: ${dataset.split_file}
+  crop_size: ${dataset.img_size}
+  decode_threads: ${dataset.decode_threads}
+
+test_dataset:
+  _partial_: true
+  _target_: data.MajorTOM.MajorTOMDataset
+  root: ${data_dir}
+  split: test
+  transform: ${dataset.test_transform}
+  norm_path: ${dataset.norm_path}
+  split_file: ${dataset.split_file}
+  crop_size: ${dataset.img_size}
+  decode_threads: ${dataset.decode_threads}

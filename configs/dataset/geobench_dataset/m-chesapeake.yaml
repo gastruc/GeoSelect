@@ -1,0 +1,19 @@
+name: m-chesapeake
+num_classes: 7
+height: 256
+width: 256
+out_patch_size: 16         # label pixels per token side = encoder patch size
+data_dir: ${paths.data_dir}/GeoBench/segmentation_v1.0/m-chesapeake
+norm_path: ${paths.root_dir}/src/data/norms/geobench/m-chesapeake
+type: segmentation
+is_multilabel: False
+# Aerial RGB+NIR mapped into the S2 12-band layout (R->B04, G->B03, B->B02,
+# NIR->B08), rest zero-filled, for the S2-only encoder.
+modalities:
+  s2: ['B02', 'B03', 'B04', 'B08']
+  label: ['label']
+s2_alias:
+  B02: 'Blue'
+  B03: 'Green'
+  B04: 'Red'
+  B08: 'NearInfrared'

@@ -1,0 +1,10 @@
+name: m-bigearthnet
+num_classes: 43
+height: 120
+width: 120
+data_dir: ${paths.data_dir}/GeoBench/classification_v1.0/m-bigearthnet
+norm_path: ${paths.root_dir}/src/data/norms/geobench/m-bigearthnet
+type: classification
+is_multilabel: True
+modalities:
+  s2: ['B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B8A', 'B11', 'B12']

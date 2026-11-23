@@ -1,0 +1,36 @@
+defaults:
+  - encoder: ViT_Base
+
+instance:
+  _target_: models.networks.DINOv2.DINOv2Network
+  encoder: ${model.network.encoder}
+
+  augment:
+    _target_: models.networks.DINOv2.MultiCropAugment
+    # multiples of the encoder patch size
+    global_size: 224
+    local_size: 96
+    n_global: 2
+    n_local: 8
+    # area fractions of the tile
+    global_scale: [0.32, 1.0]
+    local_scale: [0.05, 0.32]
+    ratio: [0.75, 1.3333333]
+    blur_proba_global: 0.5
+    blur_proba_local: 0.5
+    blur_sigma: [0.1, 2.0]
+    blur_radius: 4
+    # per-band drop probability, student input only
+    spectral_drop_proba: 0.25
+
+  out_dim: 65536                  # prototypes, shared by the DINO and iBOT losses
+  hidden_dim: 2048
+  bottleneck_dim: 256
+  n_layers: 3
+  mask_ratio: [0.1, 0.5]
+  mask_proba: 0.5
+  # share of the global-crop patch tokens the iBOT loss is computed on
+  # (about 0.15 are masked); train/ibot_budget_coverage < 1 means it is too small
+  ibot_token_budget: 0.25
+  # image descriptor: patch_mean, or registers (register 0 as a CLS token)
+  global_pool: patch_mean
