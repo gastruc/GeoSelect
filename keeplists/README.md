@@ -14,7 +14,6 @@ majortom_s1/   Major-TOM Core-S1RTC
     local_diversity.parquet                   candidate pool and its local diversity L_i
 s2naip/        AI2-S2-NAIP
     geoselect_1pct.parquet                    1% subset (3.0M images)
-    norm.json                                 per-band mean / std used by every S2-NAIP run of the paper
 ```
 
 ## Columns
@@ -22,7 +21,7 @@ s2naip/        AI2-S2-NAIP
 | Files | Columns | Meaning |
 | --- | --- | --- |
 | `majortom_*/geoselect_*.parquet` | `grid_cell`, `timestamp` (strings) | Major-TOM grid cell (e.g. `0U_416R`) and acquisition time as written in the product id (`20220113T074301`) |
-| `majortom_*/local_diversity.parquet` | `grid_cell`, `timestamp`, `local_diversity` | one row per candidate (land, nodata ≤ 1%, cloud ≤ 5% for S2) and its L_i |
+| `majortom_*/local_diversity.parquet` | `grid_cell`, `timestamp`, `local_diversity` | the candidate pool: every observation whose footprint contains land, with ≤ 1% missing pixels and, for S2, ≤ 5% cloud. `local_diversity` is its L_i (float32) |
 | `s2naip/geoselect_1pct.parquet` | `projection`, `col`, `row`, `index` (integers) | AI2-S2-NAIP identifiers: UTM EPSG code, tile column and row, position of the image in the tile's Sentinel-2 stack |
 
 ## Budgets
@@ -41,7 +40,7 @@ python src/train.py exp=MajorTOM_S1_MAE dataset.keep_rows_path=keeplists/majorto
 ```
 
 With another pipeline, join a keep-list with the archive's metadata on its key columns. S2-NAIP lists
-go through a training index first (`python -m s2naip.index ... --keep-list keeplists/s2naip/geoselect_1pct.parquet --norm keeplists/s2naip/norm.json`).
+go through a training index first (`python -m s2naip.index ... --keep-list keeplists/s2naip/geoselect_1pct.parquet`).
 
 A `local_diversity.parquet` file, together with the public UniverSat embeddings, is all `python -m geoselect`
 needs to select a subset at any other budget. Keep its row order: k-means draws its initial centroids by

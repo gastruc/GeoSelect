@@ -277,7 +277,7 @@ python -m s2naip.baselines random --work $W
 python -m s2naip.baselines urban --work $W --raster data/rasters/worldcover_100m.tif
 # training index of a keep-list
 python -m s2naip.index --root $S2NAIP --out $S2NAIP/train_index/geoselect_1pct \
-    --keep-list keeplists/s2naip/geoselect_1pct.parquet --norm keeplists/s2naip/norm.json
+    --keep-list keeplists/s2naip/geoselect_1pct.parquet --norm $S2NAIP/train_index/cloud0.05_nodata0/norm.json
 ```
 
 The released list rebuilds exactly the paper's training index. A new k-means run gives another clustering,

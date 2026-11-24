@@ -2,7 +2,7 @@
 
     python -m s2naip.index --root $S2NAIP --out $S2NAIP/train_index/full
     python -m s2naip.index --root $S2NAIP --out $S2NAIP/train_index/geoselect_1pct \\
-        --keep-list keeplists/s2naip/geoselect_1pct.parquet --norm keeplists/s2naip/norm.json
+        --keep-list keeplists/s2naip/geoselect_1pct.parquet --norm $S2NAIP/train_index/full/norm.json
 
 Writes into --out:
     tars.txt    one ready file per line, relative to <root>/ready (line number = tar_id)
@@ -16,7 +16,7 @@ Pool: one image per datatake, decoded, cloud_frac <= --max-cloud and nodata_frac
 1 / --val-mod: the split is by tile and fixed, so a keep-list index has the same validation set as the
 full index and keep-lists drawn from the training pool never reach it. With --keep-list, training is
 restricted to the listed images; pass the full index's norm.json with --norm so every run shares the
-input normalisation (the paper's S2-NAIP runs all use keeplists/s2naip/norm.json).
+input normalisation.
 """
 from __future__ import annotations
 
