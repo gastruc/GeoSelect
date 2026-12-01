@@ -7,7 +7,7 @@
 LIGM, ENPC, IP Paris, Univ Gustave Eiffel, CNRS · LASTIG, Univ Gustave Eiffel, IGN, ENSG · IGN · CNES
 
 [![project page](https://img.shields.io/badge/Project-page-1f6fd1)](https://gastruc.github.io/geoselect)
-[![arXiv](https://img.shields.io/badge/arXiv-TODO-b31b1b.svg)](https://arxiv.org/abs/TODO)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.41412-b31b1b.svg)](https://arxiv.org/abs/2611.41412)
 [![python](https://img.shields.io/badge/-Python_3.10+-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![pytorch](https://img.shields.io/badge/PyTorch_2.1+-ee4c2c?logo=pytorch&logoColor=white)](https://pytorch.org/get-started/locally/)
 [![lightning](https://img.shields.io/badge/-Lightning_2.1+-792ee5?logo=pytorchlightning&logoColor=white)](https://lightning.ai/)
@@ -336,7 +336,7 @@ keeplists/     every subset of the paper, and the candidate pools with their loc
              for Self-Supervised Learning},
   author  = {Astruc, Guillaume and Gonthier, Nicolas and Mallet, Clement
              and Landrieu, Loic},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2611.41412},
   year    = {2026}
 }
 ```
